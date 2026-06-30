@@ -1,0 +1,329 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap');
+
+:root {
+  /* Your original StudentVault palette */
+  --bg-canvas: #fbfbfa;
+  --bg-card: #ffffff;
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --border-color: #1e293b;
+  --border-width: 2.5px;
+
+  /* Your original vibrant cartoon accent colors */
+  --art-pink:   #f472b6;
+  --art-purple: #a78bfa;
+  --art-yellow: #fde047;
+  --art-orange: #fb923c;
+  --art-green:  #4ade80;
+  --art-teal:   #2dd4bf;
+  --art-red:    #f87171;
+  --art-blue:   #60a5fa;
+
+  --shadow-flat:    4px 4px 0px #1e293b;
+  --shadow-flat-lg: 6px 6px 0px #1e293b;
+}
+
+.dark-mode {
+  --bg-canvas:    #1c1917;
+  --bg-card:      #292524;
+  --text-primary: #f5f5f4;
+  --text-secondary: #d6d3d1;
+  --text-muted:   #78716c;
+  --border-color: #f5f5f4;
+
+  --art-pink:   #f43f5e;
+  --art-purple: #8b5cf6;
+  --art-yellow: #eab308;
+  --art-orange: #f97316;
+  --art-green:  #22c55e;
+  --art-teal:   #14b8a6;
+  --art-red:    #ef4444;
+  --art-blue:   #3b82f6;
+
+  --shadow-flat:    4px 4px 0px #f5f5f4;
+  --shadow-flat-lg: 6px 6px 0px #f5f5f4;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Outfit', sans-serif;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-canvas); }
+::-webkit-scrollbar-thumb {
+  background: var(--art-orange);
+  border: 2px solid var(--bg-canvas);
+  border-radius: 4px;
+}
+
+/* ── Cartoon Card ── */
+.cartoon-card {
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: var(--shadow-flat);
+  padding: 20px;
+  overflow: hidden;
+  position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.cartoon-card:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-flat-lg);
+}
+
+/* ── Cartoon Buttons ── */
+.btn-comic {
+  padding: 9px 18px;
+  border-radius: 10px;
+  border: var(--border-width) solid var(--border-color);
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: var(--shadow-flat);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  outline: none;
+  letter-spacing: 0.2px;
+}
+.btn-comic:hover  { transform: translate(-1px,-1px); box-shadow: var(--shadow-flat-lg); }
+.btn-comic:active { transform: translate(2px,2px);  box-shadow: none; }
+
+.btn-comic-primary   { background: var(--art-orange); color: #000; }
+.btn-comic-secondary { background: var(--art-yellow); color: #000; }
+.btn-comic-danger    { background: var(--art-red);    color: #fff; }
+.btn-comic-teal      { background: var(--art-teal);   color: #000; }
+.btn-comic-purple    { background: var(--art-purple);  color: #fff; }
+.btn-comic-green     { background: var(--art-green);   color: #000; }
+
+/* ── Sticky Navbar ── */
+.navbar-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-canvas);
+  border-bottom: var(--border-width) solid var(--border-color);
+  padding: 0 24px;
+  box-shadow: 0 3px 0px var(--border-color);
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 900;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+/* ── Tab buttons ── */
+.nav-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--border-color);
+  font-weight: 800;
+  font-size: 0.8rem;
+  cursor: pointer;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: 2px 2px 0px var(--border-color);
+  transition: all 0.15s ease;
+}
+.nav-tab-btn:hover  { transform: translate(-1px,-1px); box-shadow: 3px 3px 0px var(--border-color); }
+.nav-tab-btn.active {
+  background: var(--art-orange);
+  color: #000;
+  transform: translate(1px,1px);
+  box-shadow: 1px 1px 0px var(--border-color);
+}
+
+/* ── Inputs ── */
+.cartoon-input, .cartoon-select {
+  width: 100%;
+  padding: 10px 12px;
+  border: var(--border-width) solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.cartoon-input:focus, .cartoon-select:focus {
+  border-color: var(--art-purple);
+  background: rgba(167,139,250,0.05);
+}
+
+/* ── Table ── */
+.cartoon-table-wrapper {
+  border: var(--border-width) solid var(--border-color);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-flat);
+}
+.cartoon-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.cartoon-table th {
+  background: var(--art-yellow);
+  color: #000;
+  font-weight: 900;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 12px 14px;
+  border-bottom: var(--border-width) solid var(--border-color);
+  cursor: pointer;
+  user-select: none;
+}
+.cartoon-table td {
+  padding: 12px 14px;
+  border-bottom: var(--border-width) solid var(--border-color);
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+.cartoon-table tbody tr:last-child td { border-bottom: none; }
+.cartoon-table tbody tr:hover { background: rgba(0,0,0,0.02); }
+.dark-mode .cartoon-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+/* ── Badges ── */
+.cartoon-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 20px;
+  border: 2px solid var(--border-color);
+  font-weight: 800;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
+/* ── Modal ── */
+.cartoon-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(2px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.cartoon-modal-content {
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: var(--shadow-flat-lg);
+  width: 100%;
+  max-width: 480px;
+  overflow: hidden;
+}
+
+/* ── Toast ── */
+.cartoon-toast {
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: 10px;
+  box-shadow: var(--shadow-flat);
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+/* ── Master layout ── */
+.master-frame {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ── Two-column grid (form | table) ── */
+.registry-grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 22px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .registry-grid { grid-template-columns: 1fr; }
+}
+
+/* ── View transition ── */
+@keyframes viewFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.view-enter { animation: viewFadeIn 0.25s ease forwards; }
+
+/* ── Scroll indicator ── */
+.scroll-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  background: var(--art-orange);
+  z-index: 9999;
+  transition: width 0.1s linear;
+}
+
+/* ── Back-to-top ── */
+.back-top-btn {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  border: var(--border-width) solid var(--border-color);
+  background: var(--art-yellow);
+  box-shadow: var(--shadow-flat);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  z-index: 50;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.back-top-btn:hover { transform: translate(-1px,-1px); box-shadow: var(--shadow-flat-lg); }
+
+/* ── Clock badge ── */
+.clock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--art-yellow);
+  border: var(--border-width) solid var(--border-color);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 0.78rem;
+  color: #000;
+  box-shadow: 2px 2px 0px var(--border-color);
+}
+
+/* ── Space utility ── */
+.space-y-5 > * + * { margin-top: 20px; }
+.space-y-4 > * + * { margin-top: 16px; }
