@@ -1,64 +1,103 @@
 import React, { useState, useEffect } from 'react';
-import { UserPlus, Save, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { UserPlus, Save, Hash, Mail, BarChart2, User, AlertCircle, CheckCircle } from 'lucide-react';
 
 function validate(data, students, editingId) {
   const errs = {};
   if (!data.rollNumber.trim()) errs.rollNumber = 'Roll number is required';
-  else if (
-    students.some(s => s.rollNumber.trim().toLowerCase() === data.rollNumber.trim().toLowerCase() && s.id !== editingId)
-  ) errs.rollNumber = 'Roll number already exists';
-
-  if (!data.name.trim()) errs.name = 'Name is required';
+  else if (students.some(s => s.rollNumber.trim().toLowerCase() === data.rollNumber.trim().toLowerCase() && s.id !== editingId))
+    errs.rollNumber = 'Roll number already exists';
+  if (!data.name.trim()) errs.name = 'Full name is required';
   else if (data.name.trim().length < 2) errs.name = 'Name must be at least 2 characters';
-
   if (!data.email.trim()) errs.email = 'Email is required';
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errs.email = 'Invalid email format';
-
-  if (data.marks === '' || data.marks === null || data.marks === undefined) errs.marks = 'Marks are required';
-  else {
-    const m = Number(data.marks);
-    if (isNaN(m) || m < 0 || m > 100) errs.marks = 'Marks must be 0–100';
-  }
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errs.email = 'Enter a valid email address';
+  if (data.marks === '' || data.marks === null) errs.marks = 'Marks are required';
+  else { const m = Number(data.marks); if (isNaN(m) || m < 0 || m > 100) errs.marks = 'Marks must be between 0 and 100'; }
   return errs;
 }
 
-const EMPTY = { rollNumber: '', name: '', email: '', marks: '' };
+const EMPTY = { rollNumber:'', name:'', email:'', marks:'' };
+
+const FIELDS = [
+  { key:'rollNumber', label:'Roll Number',  icon:<Hash size={15}/>,     type:'text',   placeholder:'e.g. CS20230101' },
+  { key:'name',       label:'Full Name',    icon:<User size={15}/>,     type:'text',   placeholder:'e.g. Anjali Sharma' },
+  { key:'email',      label:'Email Address',icon:<Mail size={15}/>,     type:'email',  placeholder:'e.g. anjali@college.edu' },
+  { key:'marks',      label:'Marks (0–100)',icon:<BarChart2 size={15}/>,type:'number', placeholder:'e.g. 85' },
+];
+
+function FloatingField({ field, value, onChange, error }) {
+  const [focused, setFocused] = useState(false);
+  const filled = value !== '' && value !== null && value !== undefined;
+
+  return (
+    <div style={{ marginBottom: 18 }}>
+      <div className={`input-group ${filled ? 'filled' : ''}`}>
+        <span className="input-icon" style={{ top: filled || focused ? '60%' : '50%' }}>
+          {field.icon}
+        </span>
+        <label className={`floating-label has-icon`}>
+          {field.label}
+        </label>
+        <input
+          className={`premium-input has-icon ${error ? 'error' : filled ? 'success' : ''}`}
+          type={field.type}
+          value={value}
+          min={field.type === 'number' ? 0 : undefined}
+          max={field.type === 'number' ? 100 : undefined}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onChange={e => onChange(field.key, e.target.value)}
+          placeholder={focused ? field.placeholder : ''}
+        />
+      </div>
+      <AnimatePresence>
+        {error && (
+          <motion.p
+            className="input-error-msg"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+          >
+            <AlertCircle size={12} /> {error}
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 export function StudentForm({ onAddStudent, onUpdateStudent, editingStudent, students }) {
-  const [form, setForm]     = useState(EMPTY);
-  const [errors, setErrors] = useState({});
-  const [shake, setShake]   = useState(false);
+  const [form, setForm]       = useState(EMPTY);
+  const [errors, setErrors]   = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [shake, setShake]     = useState(false);
 
   useEffect(() => {
     if (editingStudent) {
-      setForm({
-        rollNumber: editingStudent.rollNumber || '',
-        name:       editingStudent.name || '',
-        email:      editingStudent.email || '',
-        marks:      editingStudent.marks ?? '',
-      });
-      setErrors({});
+      setForm({ rollNumber: editingStudent.rollNumber || '', name: editingStudent.name || '', email: editingStudent.email || '', marks: editingStudent.marks ?? '' });
+      setErrors({}); setSuccess(false);
     } else {
-      setForm(EMPTY);
-      setErrors({});
+      setForm(EMPTY); setErrors({}); setSuccess(false);
     }
   }, [editingStudent]);
 
   const handle = (key, val) => {
     setForm(f => ({ ...f, [key]: val }));
     if (errors[key]) setErrors(e => { const n = { ...e }; delete n[key]; return n; });
+    setSuccess(false);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const errs = validate(form, students, editingStudent?.id);
     if (Object.keys(errs).length) {
-      setErrors(errs);
-      setShake(true);
+      setErrors(errs); setShake(true);
       setTimeout(() => setShake(false), 500);
       return;
     }
-
+    setSubmitting(true);
+    await new Promise(r => setTimeout(r, 400)); // brief animation delay
     const student = {
       ...(editingStudent || { id: Date.now().toString() }),
       rollNumber: form.rollNumber.trim(),
@@ -66,112 +105,108 @@ export function StudentForm({ onAddStudent, onUpdateStudent, editingStudent, stu
       email:      form.email.trim().toLowerCase(),
       marks:      Number(form.marks),
     };
-
     if (editingStudent) onUpdateStudent(student);
-    else onAddStudent(student);
-
-    setForm(EMPTY);
-    setErrors({});
+    else { onAddStudent(student); setSuccess(true); setForm(EMPTY); }
+    setSubmitting(false);
   };
 
   const handleCancel = () => {
-    setForm(EMPTY);
-    setErrors({});
-    if (editingStudent && onUpdateStudent) onUpdateStudent(null);
+    setForm(EMPTY); setErrors({}); setSuccess(false);
+    if (editingStudent) onUpdateStudent(null);
   };
 
-  const FIELDS = [
-    { key: 'rollNumber', label: 'Roll Number',  placeholder: 'e.g. CS20230101', type: 'text' },
-    { key: 'name',       label: 'Full Name',     placeholder: 'e.g. Ravi Kumar',  type: 'text' },
-    { key: 'email',      label: 'Email Address', placeholder: 'e.g. ravi@college.edu', type: 'email' },
-    { key: 'marks',      label: 'Marks (0–100)', placeholder: 'e.g. 82',          type: 'number' },
-  ];
-
-  const accentColors = ['#fde047', '#86efac', '#6ee7f7', '#c4b5fd'];
-
   return (
-    <div
-      className="cartoon-card"
-      style={{ padding: '22px', animation: shake ? 'shakeX 0.4s ease' : 'none' }}
-    >
-      <style>{`
-        @keyframes shakeX {
-          0%,100%{transform:translateX(0)}
-          20%{transform:translateX(-6px)}
-          40%{transform:translateX(6px)}
-          60%{transform:translateX(-4px)}
-          80%{transform:translateX(4px)}
-        }
-      `}</style>
-
-      {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
-        <div style={{
-          width: '38px', height: '38px',
-          background: editingStudent ? '#c4b5fd' : '#86efac',
-          border: '2.5px solid var(--border-color)',
-          borderRadius: '10px',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          boxShadow: '2px 2px 0px var(--border-color)'
-        }}>
-          {editingStudent ? <Save size={18} /> : <UserPlus size={18} />}
-        </div>
-        <div>
-          <h2 style={{ fontWeight: 900, fontSize: '1.05rem' }}>
-            {editingStudent ? 'Edit Student' : 'Register Student'}
-          </h2>
-          <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>
-            {editingStudent ? 'Update the student record below' : 'Fill in details to enroll a new student'}
-          </p>
-        </div>
+    <div>
+      <div className="page-header">
+        <h1 className="page-title">{editingStudent ? 'Edit Student' : 'Register Student'}</h1>
+        <p className="page-subtitle">{editingStudent ? 'Update student details below' : 'Fill in the details to enroll a new student'}</p>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        {FIELDS.map((f, i) => (
-          <div key={f.key}>
-            <label style={{
-              display: 'block',
-              fontWeight: 800,
-              fontSize: '0.78rem',
-              textTransform: 'uppercase',
-              letterSpacing: '0.6px',
-              marginBottom: '5px',
-              color: 'var(--text-secondary)'
-            }}>
-              {f.label}
-            </label>
-            <input
-              className="cartoon-input"
-              type={f.type}
-              placeholder={f.placeholder}
-              value={form[f.key]}
-              onChange={e => handle(f.key, e.target.value)}
-              min={f.key === 'marks' ? 0 : undefined}
-              max={f.key === 'marks' ? 100 : undefined}
-              style={errors[f.key] ? { borderColor: '#f87171', background: '#fff1f2' } : {
-                borderColor: form[f.key] ? accentColors[i] : undefined
+      <motion.div
+        className="card"
+        style={{ padding: 28 }}
+        animate={shake ? { x: [-6, 6, -4, 4, 0] } : { x: 0 }}
+        transition={{ duration: 0.4 }}
+      >
+        {/* Card header */}
+        <div style={{ display:'flex', alignItems:'center', gap:12, marginBottom:24, paddingBottom:16, borderBottom:'1px solid var(--border)' }}>
+          <div style={{
+            width:42, height:42,
+            borderRadius:12,
+            background: editingStudent ? 'linear-gradient(135deg,#8b5cf6,#6366f1)' : 'linear-gradient(135deg,#22c55e,#16a34a)',
+            display:'flex', alignItems:'center', justifyContent:'center',
+            boxShadow: editingStudent ? '0 4px 14px rgba(99,102,241,0.35)' : '0 4px 14px rgba(34,197,94,0.35)',
+          }}>
+            {editingStudent ? <Save size={20} color="#fff" /> : <UserPlus size={20} color="#fff" />}
+          </div>
+          <div>
+            <div style={{ fontWeight:800, fontSize:'1.05rem' }}>{editingStudent ? 'Edit Student' : 'New Student'}</div>
+            <div style={{ fontSize:'0.78rem', color:'var(--text-muted)', fontWeight:500 }}>
+              {editingStudent ? `Editing ${editingStudent.name}` : 'All fields are required'}
+            </div>
+          </div>
+        </div>
+
+        {/* Success banner */}
+        <AnimatePresence>
+          {success && (
+            <motion.div
+              initial={{ opacity:0, y:-8, scale:0.97 }}
+              animate={{ opacity:1, y:0, scale:1 }}
+              exit={{ opacity:0, y:-8, scale:0.97 }}
+              style={{
+                background:'var(--success-bg)', border:'1px solid rgba(34,197,94,0.3)',
+                borderRadius:10, padding:'12px 16px', marginBottom:20,
+                display:'flex', alignItems:'center', gap:10,
+                color:'var(--success)', fontSize:'0.86rem', fontWeight:700
               }}
+            >
+              <CheckCircle size={16} />
+              Student enrolled successfully! 🎉
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <form onSubmit={handleSubmit} noValidate>
+          {FIELDS.map(f => (
+            <FloatingField
+              key={f.key}
+              field={f}
+              value={form[f.key]}
+              onChange={handle}
+              error={errors[f.key]}
             />
-            {errors[f.key] && (
-              <p style={{ color: '#ef4444', fontSize: '0.75rem', fontWeight: 700, marginTop: '4px' }}>
-                ⚠ {errors[f.key]}
-              </p>
+          ))}
+
+          <div style={{ display:'flex', gap:10, marginTop:8 }}>
+            <motion.button
+              type="submit"
+              className={`btn ${editingStudent ? 'btn-primary' : 'btn-success'} btn-lg`}
+              style={{ flex:1 }}
+              disabled={submitting}
+              whileTap={{ scale: 0.97 }}
+            >
+              {submitting ? (
+                <span style={{ display:'flex', alignItems:'center', gap:8 }}>
+                  <svg width="16" height="16" viewBox="0 0 16 16" style={{ animation:'spin 0.7s linear infinite' }}>
+                    <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
+                    <circle cx="8" cy="8" r="6" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="2"/>
+                    <path d="M8 2a6 6 0 0 1 6 6" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"/>
+                  </svg>
+                  {editingStudent ? 'Saving…' : 'Enrolling…'}
+                </span>
+              ) : editingStudent ? (
+                <><Save size={16}/> Save Changes</>
+              ) : (
+                <><UserPlus size={16}/> Enroll Student</>
+              )}
+            </motion.button>
+            {editingStudent && (
+              <button type="button" className="btn btn-ghost" onClick={handleCancel}>Cancel</button>
             )}
           </div>
-        ))}
-
-        <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
-          <button type="submit" className="btn-comic btn-comic-primary" style={{ flex: 1 }}>
-            {editingStudent ? <><Save size={15} /> Save Changes</> : <><UserPlus size={15} /> Enroll Student</>}
-          </button>
-          {editingStudent && (
-            <button type="button" className="btn-comic" onClick={handleCancel}
-              style={{ background: 'var(--bg-canvas)', color: 'var(--text-primary)', flex: 0.5 }}>
-              <X size={14} /> Cancel
-            </button>
-          )}
-        </div>
-      </form>
+        </form>
+      </motion.div>
     </div>
   );
 }

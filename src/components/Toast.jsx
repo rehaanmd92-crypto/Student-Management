@@ -2,11 +2,11 @@ import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle, XCircle, AlertTriangle, Info, X } from 'lucide-react';
 
-const ICONS = {
-  success: { icon: <CheckCircle size={16} />, bg: '#86efac' },
-  error:   { icon: <XCircle size={16} />,     bg: '#fca5a5' },
-  warning: { icon: <AlertTriangle size={16} />, bg: '#fde047' },
-  info:    { icon: <Info size={16} />,         bg: '#6ee7f7' },
+const STYLES = {
+  success: { icon: <CheckCircle size={16} />, color: 'var(--success)' },
+  error:   { icon: <XCircle size={16} />,     color: 'var(--error)' },
+  warning: { icon: <AlertTriangle size={16}/>, color: 'var(--warning)' },
+  info:    { icon: <Info size={16} />,         color: 'var(--info)' },
 };
 
 function Toast({ toast, removeToast }) {
@@ -15,40 +15,34 @@ function Toast({ toast, removeToast }) {
     return () => clearTimeout(t);
   }, [toast.id, removeToast]);
 
-  const style = ICONS[toast.type] || ICONS.info;
+  const s = STYLES[toast.type] || STYLES.info;
 
   return (
     <motion.div
-      className="cartoon-toast"
-      initial={{ opacity: 0, x: 60, scale: 0.9 }}
+      className={`toast toast-${toast.type}`}
+      initial={{ opacity: 0, x: 60, scale: 0.92 }}
       animate={{ opacity: 1, x: 0, scale: 1 }}
-      exit={{ opacity: 0, x: 60, scale: 0.9 }}
-      transition={{ type: 'spring', stiffness: 280, damping: 22 }}
-      style={{ borderLeft: `4px solid var(--border-color)`, background: style.bg }}
+      exit={{ opacity: 0, x: 60, scale: 0.92 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 24 }}
     >
-      <span style={{ color: '#000' }}>{style.icon}</span>
-      <span style={{ flexGrow: 1, fontWeight: 800, fontSize: '0.84rem', color: '#000' }}>{toast.message}</span>
-      <button onClick={() => removeToast(toast.id)}
-        style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#000', padding: '0 2px' }}>
-        <X size={13} strokeWidth={3} />
+      <span className="toast-icon" style={{ color: s.color }}>{s.icon}</span>
+      <div className="toast-body">
+        {toast.title && <div className="toast-title">{toast.title}</div>}
+        <div className="toast-msg">{toast.message}</div>
+      </div>
+      <button className="toast-close" onClick={() => removeToast(toast.id)}>
+        <X size={13} strokeWidth={2.5} />
       </button>
+      <div className="toast-progress" />
     </motion.div>
   );
 }
 
 export function ToastContainer({ toasts, removeToast }) {
   return (
-    <div style={{
-      position: 'fixed', bottom: '80px', right: '20px',
-      zIndex: 9999, display: 'flex', flexDirection: 'column',
-      gap: '8px', pointerEvents: 'none', maxWidth: '320px'
-    }}>
+    <div className="toast-container">
       <AnimatePresence>
-        {toasts.map(t => (
-          <div key={t.id} style={{ pointerEvents: 'all' }}>
-            <Toast toast={t} removeToast={removeToast} />
-          </div>
-        ))}
+        {toasts.map(t => <Toast key={t.id} toast={t} removeToast={removeToast} />)}
       </AnimatePresence>
     </div>
   );

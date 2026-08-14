@@ -1,78 +1,142 @@
 import React from 'react';
-import { LayoutDashboard, Users, BarChart3, HelpCircle } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ChevronLeft, ChevronRight, Sun, Moon, Rocket } from 'lucide-react';
 
-export function Sidebar() {
-  const links = [
-    { id: 'dashboard-section', label: 'Overview', icon: <LayoutDashboard size={18} /> },
-    { id: 'students-section', label: 'Registry', icon: <Users size={18} /> },
-    { id: 'analytics-section', label: 'Stats Hub', icon: <BarChart3 size={18} /> },
-    { id: 'about-section', label: 'System Specs', icon: <HelpCircle size={18} /> }
-  ];
-
-  const scrollInto = (id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
+export function Sidebar({ tabs, activeTab, setActiveTab, collapsed, setCollapsed, darkMode, setDarkMode, studentCount, mobileOpen }) {
+  const mainTabs  = tabs.filter(t => t.section === 'main');
+  const toolsTabs = tabs.filter(t => t.section === 'tools');
 
   return (
-    <aside className="sidebar-panel" style={{ background: 'transparent' }}>
-      <div 
-        className="cartoon-card" 
-        style={{ 
-          padding: '16px 12px', 
-          display: 'flex', 
-          flexDirection: 'column', 
-          gap: '8px',
-          background: 'var(--bg-card)' 
-        }}
-      >
-        {links.map((link) => (
-          <button
-            key={link.id}
-            className="sidebar-item"
-            onClick={() => scrollInto(link.id)}
-            style={{ 
-              width: '100%', 
-              background: 'none', 
-              border: 'none', 
-              textAlign: 'left',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              fontWeight: 800,
-              fontSize: '0.88rem',
-              color: 'var(--text-primary)',
-              cursor: 'pointer',
-              padding: '10px'
-            }}
-          >
-            <span style={{ color: 'var(--art-purple)' }}>{link.icon}</span>
-            <span>{link.label}</span>
-          </button>
-        ))}
+    <aside className={`sidebar ${collapsed ? 'collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`}>
+      {/* Logo */}
+      <div className="sidebar-logo">
+        <div className="sidebar-logo-icon">
+          <Rocket size={17} color="#fff" strokeWidth={2.5} />
+        </div>
+        {!collapsed && (
+          <div className="sidebar-logo-text">
+            <span className="sidebar-logo-name">GradeGalaxy</span>
+            <span className="sidebar-logo-sub">Every student is a star 🌟</span>
+          </div>
+        )}
+        <button
+          className="sidebar-collapse-btn"
+          onClick={() => setCollapsed(!collapsed)}
+          style={{ marginLeft: collapsed ? 'auto' : 'auto', marginRight: collapsed ? 'auto' : undefined }}
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {collapsed
+            ? <ChevronRight size={13} strokeWidth={2.5} />
+            : <ChevronLeft  size={13} strokeWidth={2.5} />
+          }
+        </button>
       </div>
-      
-      {/* Decorative cartoon quote panel */}
-      <div 
-        className="cartoon-card"
-        style={{ 
-          marginTop: '16px', 
-          padding: '12px 14px',
-          background: 'var(--art-yellow)',
-          color: '#000000',
-          fontSize: '0.76rem',
-          transform: 'rotate(-1deg)'
-        }}
-      >
-        <span style={{ fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-          💡 Tip Box
-        </span>
-        <p style={{ marginTop: '4px', lineHeight: 1.3, fontWeight: 700 }}>
-          Scroll down or use quick jump links to examine analytical charts and catalog files!
-        </p>
+
+      {/* Nav */}
+      <nav className="sidebar-nav">
+        {!collapsed && <div className="sidebar-section-label">Main</div>}
+        {mainTabs.map(tab => (
+          <SidebarItem
+            key={tab.id}
+            tab={tab}
+            active={activeTab === tab.id}
+            collapsed={collapsed}
+            onClick={() => setActiveTab(tab.id)}
+          />
+        ))}
+
+        <div style={{ height: 8 }} />
+        {!collapsed && <div className="sidebar-section-label">Tools</div>}
+        {toolsTabs.map(tab => (
+          <SidebarItem
+            key={tab.id}
+            tab={tab}
+            active={activeTab === tab.id}
+            collapsed={collapsed}
+            onClick={() => setActiveTab(tab.id)}
+          />
+        ))}
+
+        {/* Student count pill */}
+        {!collapsed && (
+          <div style={{ marginTop: 'auto', padding: '14px 4px 4px' }}>
+            <div style={{
+              background: 'rgba(99,102,241,0.12)',
+              borderRadius: 10,
+              padding: '10px 12px',
+              border: '1px solid rgba(99,102,241,0.2)',
+            }}>
+              <div style={{ fontSize: '0.68rem', color: 'rgba(165,180,252,0.7)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: 3 }}>
+                Total Students
+              </div>
+              <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#a5b4fc' }}>
+                {studentCount}
+              </div>
+            </div>
+          </div>
+        )}
+      </nav>
+
+      {/* Footer */}
+      <div className="sidebar-footer">
+        {/* Dark mode toggle */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', marginBottom: 6 }}>
+          {collapsed ? (
+            <button
+              className="sidebar-collapse-btn"
+              onClick={() => setDarkMode(!darkMode)}
+              title={darkMode ? 'Light mode' : 'Dark mode'}
+            >
+              {darkMode ? <Sun size={13} /> : <Moon size={13} />}
+            </button>
+          ) : (
+            <>
+              <Moon size={13} color="var(--sidebar-muted)" />
+              <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--sidebar-muted)', flex: 1 }}>Dark Mode</span>
+              <button
+                className={`dark-toggle ${darkMode ? 'on' : ''}`}
+                onClick={() => setDarkMode(!darkMode)}
+                title={darkMode ? 'Switch to light' : 'Switch to dark'}
+              />
+            </>
+          )}
+        </div>
+
+        {/* User */}
+        <div className="sidebar-user">
+          <div className="sidebar-user-avatar">AD</div>
+          {!collapsed && (
+            <div className="sidebar-user-info">
+              <div className="sidebar-user-name">Admin</div>
+              <div className="sidebar-user-role">Administrator</div>
+            </div>
+          )}
+        </div>
       </div>
     </aside>
   );
 }
+
+function SidebarItem({ tab, active, collapsed, onClick }) {
+  return (
+    <div className="tooltip-wrap" style={{ width: '100%' }}>
+      <button
+        className={`sidebar-item ${active ? 'active' : ''}`}
+        onClick={onClick}
+      >
+        <span className="sidebar-item-icon">{tab.icon}</span>
+        {!collapsed && (
+          <>
+            <span className="sidebar-item-label">{tab.label}</span>
+            {tab.badge && (
+              <span className="sidebar-item-badge">{tab.badge}</span>
+            )}
+          </>
+        )}
+      </button>
+      {collapsed && <span className="tooltip">{tab.label}</span>}
+    </div>
+  );
+}
+
+export default Sidebar;
